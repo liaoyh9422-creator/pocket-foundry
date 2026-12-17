@@ -29,11 +29,9 @@ import app.pocketfoundry.core.game.Session
 import app.pocketfoundry.core.logs.ScreenLog
 import app.pocketfoundry.core.runtime.Runtime
 import app.pocketfoundry.core.saves.OldApp
-import app.pocketfoundry.core.system.GITHUB
 import app.pocketfoundry.core.system.Paths
 import app.pocketfoundry.core.system.Settings
 import app.pocketfoundry.core.system.background
-import app.pocketfoundry.core.system.isStock
 import app.pocketfoundry.ui.screens.game.GameScreens
 import app.pocketfoundry.ui.screens.launcher.BetaFailedDialog
 import app.pocketfoundry.ui.screens.launcher.SteamControllerDialog
@@ -46,19 +44,15 @@ import app.pocketfoundry.ui.screens.launcher.SettingsScreen
 import app.pocketfoundry.ui.screens.launcher.WelcomeScreen
 import app.pocketfoundry.ui.screens.layout.LayoutActivity
 import app.pocketfoundry.ui.stage.Stage
-import app.pocketfoundry.ui.kit.Arrow
 import app.pocketfoundry.ui.kit.DialogHost
 import app.pocketfoundry.ui.kit.Dropdown
 import app.pocketfoundry.ui.kit.FullScreenActivity
 import app.pocketfoundry.ui.kit.MATCH
 import app.pocketfoundry.ui.kit.MaxWidth
 import app.pocketfoundry.ui.kit.Progress
-import app.pocketfoundry.ui.kit.Tone
 import app.pocketfoundry.ui.kit.WRAP
 import app.pocketfoundry.ui.kit.add
-import app.pocketfoundry.ui.kit.button
 import app.pocketfoundry.ui.kit.label
-import app.pocketfoundry.ui.kit.message
 import app.pocketfoundry.ui.kit.onBack
 import app.pocketfoundry.ui.kit.openLink
 import app.pocketfoundry.ui.kit.padForCutout
@@ -130,17 +124,6 @@ class LauncherActivity : FullScreenActivity() {
             add(overlay)
         })
         onBack(::back)
-        if (!checked) checkBuild()
-    }
-
-    private fun checkBuild() {
-        checked = true
-        if (isStock) return
-        val github = button(this, "GitHub", Tone.GREEN, Arrow.RIGHT) { openLink(GITHUB) }
-        host.show("Modified copy", 460, "Continue", github) {
-            message("This isn't the official Pocket Foundry", "Someone changed it, and their code runs with your saves and " +
-                    "factorio.com login. The real one is free on GitHub.")
-        }
     }
 
     override fun onStart() {
@@ -414,7 +397,6 @@ class LauncherActivity : FullScreenActivity() {
 
     private companion object {
         const val SETTINGS_WIDTH = 660
-        var checked = false
         var started = false
         val DOWNLOADS: Uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
     }

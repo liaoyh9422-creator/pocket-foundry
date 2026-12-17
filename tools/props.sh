@@ -1,6 +1,6 @@
 BUILD_TOOLS=31.0.0
 # The SHA-256 of Pocket Foundry's signing certificate, which F-Droid accepts our APKs from and the release notes give.
-CERTIFICATE=0e301617d64bc294bcc2d1dbee71a8c83f8fcc7b7c3616edc26e9b2e89c7e35f
+CERTIFICATE=80fb22da531bd59b31ea485cb05162839cb588f76a470009dd1ad086e1c19301
 
 prop() { sed -n "s/^$2=//p" "$1"; }
 

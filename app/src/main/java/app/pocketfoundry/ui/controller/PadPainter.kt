@@ -10,6 +10,7 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Shader
 import app.pocketfoundry.core.controller.DpadDir
+import app.pocketfoundry.i18n.I18n
 import app.pocketfoundry.ui.kit.Factorio
 import app.pocketfoundry.ui.kit.GuiSheet
 import app.pocketfoundry.ui.kit.Tone
@@ -114,12 +115,12 @@ class PadPainter(private val context: Context, private val layout: PadLayout) {
 
     fun note(canvas: Canvas, words: String, left: Float, y: Float, size: Float) {
         note.textSize = size
-        canvas.drawText(words, left, y - (note.descent() + note.ascent()) / 2, note)
+        canvas.drawText(I18n.tr(words), left, y - (note.descent() + note.ascent()) / 2, note)
     }
 
     fun noteWidth(words: String, size: Float): Float {
         note.textSize = size
-        return note.measureText(words)
+        return note.measureText(I18n.tr(words))
     }
 
     private fun drawAt(canvas: Canvas, c: Control, x: Float, y: Float, r: Float, selected: Boolean, now: Long,
@@ -189,12 +190,12 @@ class PadPainter(private val context: Context, private val layout: PadLayout) {
     fun letter(canvas: Canvas, label: String, x: Float, y: Float, size: Float, colour: Int) {
         text.color = colour
         text.textSize = size
-        canvas.drawText(label, x, y - (text.descent() + text.ascent()) / 2, text)
+        canvas.drawText(I18n.tr(label), x, y - (text.descent() + text.ascent()) / 2, text)
     }
 
     fun textWidth(label: String, size: Float): Float {
         text.textSize = size
-        return text.measureText(label)
+        return text.measureText(I18n.tr(label))
     }
 
     fun preview(canvas: Canvas, c: Control, x: Float, y: Float, r: Float, now: Long, units: Float = c.units,

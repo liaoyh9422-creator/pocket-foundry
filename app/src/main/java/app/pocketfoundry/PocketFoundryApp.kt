@@ -7,6 +7,7 @@ import app.pocketfoundry.core.logs.ScreenLog
 import app.pocketfoundry.core.system.Paths
 import app.pocketfoundry.core.system.Phone
 import app.pocketfoundry.core.system.X11Prefs
+import app.pocketfoundry.i18n.I18n
 import app.pocketfoundry.ui.screens.game.GameScreens
 import com.termux.x11.LorieApp
 import com.termux.x11.MainActivity
@@ -15,6 +16,7 @@ import com.termux.x11.MainActivity
 class PocketFoundryApp : LorieApp() {
     override fun onCreate() {
         super.onCreate()
+        I18n.init(this)
         ScreenLog.install()
         logCrashes()
         Session.checkLastRun(this)

@@ -30,6 +30,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.pocketfoundry.i18n.I18n
 import kotlin.math.roundToInt
 
 const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
@@ -243,7 +244,7 @@ class Progress(context: Context) {
 }
 
 fun label(context: Context, text: CharSequence = "", size: Float = 15f, color: Int = Factorio.TEXT, weight: Int = 400) =
-    TextView(context).apply {
+    PTextView(context).apply {
         this.text = text
         textSize = size
         setTextColor(color)
@@ -252,7 +253,7 @@ fun label(context: Context, text: CharSequence = "", size: Float = 15f, color: I
     }
 
 fun textField(context: Context, hint: CharSequence? = null, size: Float = 14f, lines: Int = 1) = EditText(context).apply {
-    this.hint = hint
+    this.hint = I18n.tr(hint)
     textSize = size
     setTextColor(Factorio.TEXT)
     setHintTextColor(HINT)
@@ -292,9 +293,9 @@ fun link(context: Context, text: CharSequence, url: String, size: Float = 14f) =
 }
 
 fun withNote(text: CharSequence, note: CharSequence, color: Int = Factorio.NOTE_ON_GREY, sizeSp: Int = 13, gap: String = "  "): CharSequence =
-    SpannableStringBuilder(text).apply {
+    SpannableStringBuilder(I18n.tr(text) ?: text).apply {
         val start = length
-        append(gap).append(note)
+        append(gap).append(I18n.tr(note) ?: note)
         setSpan(ForegroundColorSpan(color), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         setSpan(AbsoluteSizeSpan(sizeSp, true), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }

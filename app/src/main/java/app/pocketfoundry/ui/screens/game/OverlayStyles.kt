@@ -9,6 +9,7 @@ import app.pocketfoundry.core.game.FrameRate
 import app.pocketfoundry.core.stats.Stat
 import app.pocketfoundry.core.stats.StatsSampler.Row
 import app.pocketfoundry.core.system.Settings
+import app.pocketfoundry.i18n.I18n
 import app.pocketfoundry.ui.kit.Factorio
 import app.pocketfoundry.ui.kit.Tone
 import kotlin.math.ceil
@@ -76,7 +77,7 @@ internal class OverlayPaints(context: Context) {
 
     fun numberWidth(stat: Stat) = WIDEST.getValue(stat).maxOf { number.measureText(it) }
 
-    fun detailWidth(row: Row) = if (row.stat == Stat.RAM) DETAILS.maxOf { detail.measureText(it) } else 0f
+    fun detailWidth(row: Row) = if (row.stat == Stat.RAM) DETAILS.maxOf { detail.measureText(I18n.tr(it).toString()) } else 0f
 
     fun barsWidth(row: Row, each: Float): Float {
         val count = row.bars?.size ?: row.groups?.size ?: return 0f
@@ -104,6 +105,9 @@ internal class OverlayPaints(context: Context) {
 }
 
 internal fun Row.text() = value?.let(stat::number) ?: "—"
+
+private val Row.statLabel: String get() = I18n.tr(stat.label).toString()
+private val Row.detailText: String? get() = detail?.let { I18n.tr(it).toString() }
 
 internal fun OverlayPaints.drawGraph(canvas: Canvas, row: Row, left: Float, top: Float, right: Float, bottom: Float) {
     canvas.drawLine(left, bottom, right, bottom, guide)
@@ -169,9 +173,9 @@ private fun OverlayPaints.drawInline(canvas: Canvas, row: Row, x: Float, baselin
     tint(row.worrying)
     val numbers = numberWidth(row.stat)
     canvas.drawText(row.text(), x + numbers, baseline, number)
-    canvas.drawText(row.stat.label, x + numbers + 3 * u, baseline, label)
-    val after = x + numbers + 3 * u + label.measureText(row.stat.label)
-    row.detail?.let { canvas.drawText(it, after + 4 * u, baseline, detail) }
+    canvas.drawText(row.statLabel, x + numbers + 3 * u, baseline, label)
+    val after = x + numbers + 3 * u + label.measureText(row.statLabel)
+    row.detailText?.let { canvas.drawText(it, after + 4 * u, baseline, detail) }
     if (row.stat == Stat.CORES || row.stat == Stat.CLOCK) {
         val left = after + 4 * u
         drawGraph(canvas, row, left, baseline - height, left + barsWidth(row, INLINE_BAR_DP * u), baseline)
@@ -181,7 +185,7 @@ private fun OverlayPaints.drawInline(canvas: Canvas, row: Row, x: Float, baselin
 
 private fun OverlayPaints.inlineWidth(row: Row): Float {
     val u = unit
-    var width = numberWidth(row.stat) + 3 * u + label.measureText(row.stat.label)
+    var width = numberWidth(row.stat) + 3 * u + label.measureText(row.statLabel)
     detailWidth(row).takeIf { it > 0f }?.let { width += 4 * u + it }
     if (row.stat == Stat.CORES || row.stat == Stat.CLOCK) width += 4 * u + barsWidth(row, INLINE_BAR_DP * u)
     return width
@@ -213,14 +217,14 @@ internal enum class OverlayStyle(private val numberSp: Float, private val detail
             sizeText(p)
             val (numberRight, graphLeft) = columns(rows, p)
             val labelLeft = numberRight + 4 * u
-            val detailLeft = labelLeft + rows.maxOf { p.label.measureText(it.stat.label) } + 5 * u
+            val detailLeft = labelLeft + rows.maxOf { p.label.measureText(it.statLabel) } + 5 * u
             var top = PAD_DP * u
             for (row in rows) {
                 p.tint(row.worrying)
                 val baseline = top + ROW_DP * u * 0.70f
                 canvas.drawText(row.text(), numberRight, baseline, p.number)
-                canvas.drawText(row.stat.label, labelLeft, baseline, p.label)
-                row.detail?.let { canvas.drawText(it, detailLeft, baseline, p.detail) }
+                canvas.drawText(row.statLabel, labelLeft, baseline, p.label)
+                row.detailText?.let { canvas.drawText(it, detailLeft, baseline, p.detail) }
                 if (row.stat == Stat.CLOCK) p.drawClock(canvas, row, graphLeft, top + 4 * u, w - 6 * u, top + ROW_DP * u - 4 * u)
                 else p.drawGraph(canvas, row, graphLeft, top + 4 * u, w - 6 * u, top + ROW_DP * u - 4 * u)
                 top += rowHeight(row) * u
@@ -230,7 +234,7 @@ internal enum class OverlayStyle(private val numberSp: Float, private val detail
         private fun columns(rows: List<Row>, p: OverlayPaints): Pair<Float, Float> {
             val u = p.unit
             val numberRight = 6 * u + rows.maxOf { p.numberWidth(it.stat) }
-            val labels = rows.maxOf { p.label.measureText(it.stat.label) }
+            val labels = rows.maxOf { p.label.measureText(it.statLabel) }
             val details = rows.maxOf { row -> p.detailWidth(row).let { if (it > 0f) it + 5 * u else 0f } }
             return numberRight to numberRight + 4 * u + labels + details + 6 * u
         }
@@ -241,10 +245,10 @@ internal enum class OverlayStyle(private val numberSp: Float, private val detail
             p.sizeText(ONE_NUMBER_SP, ONE_DETAIL_SP, labelAlign = Paint.Align.RIGHT)
             p.tint(row.worrying)
             val text = row.text()
-            val right = pad + maxOf(p.numberWidth(row.stat), p.label.measureText(row.stat.label))
+            val right = pad + maxOf(p.numberWidth(row.stat), p.label.measureText(row.statLabel))
             canvas.drawText(text, right, h / 2 + p.number.textSize * 0.2f, p.number)
-            canvas.drawText(row.stat.label, right, h - pad * 0.6f, p.label)
-            val detail = row.detail
+            canvas.drawText(row.statLabel, right, h - pad * 0.6f, p.label)
+            val detail = row.detailText
             if (detail != null) {
                 p.detail.textAlign = Paint.Align.RIGHT
                 canvas.drawText(detail, w - pad, pad + p.detail.textSize * 0.8f, p.detail)
@@ -329,10 +333,10 @@ internal enum class OverlayStyle(private val numberSp: Float, private val detail
                 p.box.set(left, top, right, bottom)
                 canvas.drawRoundRect(p.box, 5 * u, 5 * u, p.panel)
                 p.tint(row.worrying)
-                canvas.drawText(row.stat.label, left + 6 * u, top + 14 * u, p.label)
+                canvas.drawText(row.statLabel, left + 6 * u, top + 14 * u, p.label)
                 canvas.drawText(row.text(), right - 6 * u, top + 16 * u, p.number)
-                row.detail?.let { canvas.drawText(it, left + 6 * u, top + 26 * u, p.detail) }
-                val graphTop = top + (if (row.detail != null) 29 else 21) * u
+                row.detailText?.let { canvas.drawText(it, left + 6 * u, top + 26 * u, p.detail) }
+                val graphTop = top + (if (row.detailText != null) 29 else 21) * u
                 if (row.stat == Stat.CLOCK) p.drawClock(canvas, row, left + 6 * u, graphTop, right - 6 * u,
                                                         bottom - (4 + OverlayPaints.SPEEDS_DP) * u)
                 else p.drawGraph(canvas, row, left + 6 * u, graphTop, right - 6 * u, bottom - 6 * u)

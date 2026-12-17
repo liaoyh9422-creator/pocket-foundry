@@ -5,7 +5,7 @@ SRC=$PWD
 source /etc/profile.d/bsenv.sh
 source tools/props.sh
 export ANDROID_HOME=/opt/android-sdk serverwebroot=/tmp
-appid=dev.pocketfoundry
+appid=dev.pocketfoundry.fork
 code=$(prop gradle.properties versionCode)
 
 # fdroid build clones this checkout as F-Droid's vagrant user.
@@ -32,7 +32,7 @@ chown -R vagrant "$home_vagrant"
 cd "$home_vagrant"
 # fdroid build runs the recipe's sudo lines, then takes sudo away for the build itself.
 sudo --preserve-env --user vagrant env PATH="$fdroidserver:$PATH" PYTHONPATH="$fdroidserver:$fdroidserver/examples" \
-    PYTHONUNBUFFERED=true HOME="$home_vagrant" GRADLE_USER_HOME="$home_vagrant/.gradle" \
+    PYTHONUNBUFFERED=true HOME="$home_vagrant" GRADLE_USER_HOME="$home_vagrant/.gradle" POCKETFOUNDRY_SIGNING=/nonexistent \
     fdroid build --verbose --test --refresh-scanner --on-server --no-tarball "$appid:$code"
 mkdir -p "$SRC/build/fdroid"
 cp "$home_vagrant/tmp/${appid}_$code.apk" "$SRC/build/fdroid/"

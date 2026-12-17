@@ -17,6 +17,7 @@ import app.pocketfoundry.core.stats.Stat
 import app.pocketfoundry.core.stats.StatsSampler
 import app.pocketfoundry.core.stats.StatsSource
 import app.pocketfoundry.core.system.Settings
+import app.pocketfoundry.i18n.I18n
 import app.pocketfoundry.ui.controller.Movable
 import app.pocketfoundry.ui.controller.Spot
 import app.pocketfoundry.ui.controller.Sprite
@@ -240,15 +241,16 @@ class OverlayView(context: Context, private val sampler: StatsSource) : View(con
         val displayLeft = box.left + screen.getDouble("x").toFloat() * q
         val displayRight = displayLeft + screen.getDouble("w").toFloat() * q
         val digits = row.text()
-        val right = displayLeft + inset + maxOf(paints.numberWidth(row.stat), paints.label.measureText(row.stat.label))
+        val statLabel = I18n.tr(row.stat.label).toString()
+        val right = displayLeft + inset + maxOf(paints.numberWidth(row.stat), paints.label.measureText(statLabel))
         canvas.drawText(digits, right, box.top + text.getDouble("numberBaseline").toFloat() * q, paints.number)
-        canvas.drawText(row.stat.label, right, box.top + text.getDouble("unitBaseline").toFloat() * q, paints.label)
+        canvas.drawText(statLabel, right, box.top + text.getDouble("unitBaseline").toFloat() * q, paints.label)
         graph.set(right + inset, box.top + area.getDouble("y").toFloat() * q, displayRight - inset, 0f)
         graph.bottom = graph.top + area.getDouble("h").toFloat() * q
         row.detail?.let { detail ->
             paints.detail.textSize = paints.label.textSize * 0.9f
             paints.detail.textAlign = Paint.Align.RIGHT
-            canvas.drawText(detail, graph.right, graph.top + paints.detail.textSize * 0.8f, paints.detail)
+            canvas.drawText(I18n.tr(detail).toString(), graph.right, graph.top + paints.detail.textSize * 0.8f, paints.detail)
             paints.detail.textAlign = Paint.Align.LEFT
             graph.top += paints.detail.textSize + paints.unit
         }

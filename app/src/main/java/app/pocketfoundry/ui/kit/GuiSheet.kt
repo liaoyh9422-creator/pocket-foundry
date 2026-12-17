@@ -8,6 +8,9 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.fonts.Font
+import android.graphics.fonts.FontFamily
+import android.graphics.fonts.FontStyle
 import android.util.Log
 import app.pocketfoundry.core.system.Paths
 import app.pocketfoundry.core.system.TAG
@@ -30,11 +33,24 @@ object Factorio {
     const val BODY = 0xFF201810.toInt()
     const val NOTE_ON_GREY = 0xFF3A3A3A.toInt()
 
-    fun font(context: Context, weight: Int): Typeface = context.resources.getFont(when (weight) {
-        700 -> R.font.titillium_web_bold
-        600 -> R.font.titillium_web_semibold
-        else -> R.font.titillium_web_regular
-    })
+    private val fonts = HashMap<Int, Typeface>()
+
+    fun font(context: Context, weight: Int): Typeface = synchronized(fonts) {
+        fonts.getOrPut(weight) {
+            val id = when (weight) {
+                700 -> R.font.titillium_web_bold
+                600 -> R.font.titillium_web_semibold
+                else -> R.font.titillium_web_regular
+            }
+            runCatching {
+                val family = FontFamily.Builder(Font.Builder(context.resources, id).setWeight(weight).build()).build()
+                Typeface.CustomFallbackBuilder(family)
+                    .setSystemFallback("sans-serif")
+                    .setStyle(FontStyle(weight, FontStyle.FONT_SLANT_UPRIGHT))
+                    .build()
+            }.getOrElse { context.resources.getFont(id) }
+        }
+    }
 }
 
 enum class Tone(val face: Int, val light: Int, val dark: Int, val glow: Int) {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pocket Foundry</string>
+    <string name="notification_channel">游戏会话</string>
+    <string name="game_playing">正在游戏</string>
+    <string name="game_paused">已暂停</string>
+    <string name="game_quitting">正在退出…</string>
+    <string name="quit">退出</string>
+</resources>

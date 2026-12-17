@@ -15,6 +15,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import androidx.core.graphics.withClip
+import app.pocketfoundry.i18n.I18n
 
 enum class Arrow { NONE, LEFT, RIGHT }
 
@@ -156,6 +157,10 @@ open class FButton(context: Context, label: CharSequence, tone: Tone = Tone.GREY
         val side = context.dpi(16)
         val tip = context.dpi(ButtonDrawable.TIP.toInt())
         setPadding(side + if (arrow == Arrow.LEFT) tip else 0, 0, side + if (arrow == Arrow.RIGHT) tip else 0, 0)
+    }
+
+    override fun setText(text: CharSequence?, type: android.widget.TextView.BufferType?) {
+        super.setText(I18n.tr(text), type)
     }
 
     override fun setEnabled(enabled: Boolean) {

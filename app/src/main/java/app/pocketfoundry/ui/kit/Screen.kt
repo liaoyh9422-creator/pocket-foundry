@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.core.net.toUri
+import app.pocketfoundry.i18n.I18n
 import kotlin.math.roundToInt
 
 // At the game's scale the screens were too big for a phone, with room for little text.
@@ -98,7 +99,7 @@ fun Context.openLink(url: String) {
         startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
     } catch (e: ActivityNotFoundException) {
         copy(url, url)
-        Toast.makeText(this, "No browser to open it in. The link is copied.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, I18n.tr("No browser to open it in. The link is copied."), Toast.LENGTH_LONG).show()
     }
 }
 

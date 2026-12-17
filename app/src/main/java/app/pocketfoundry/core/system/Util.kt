@@ -2,7 +2,6 @@ package app.pocketfoundry.core.system
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.os.Handler
@@ -35,12 +34,6 @@ val Context.isDebuggable get() = applicationInfo.flags and ApplicationInfo.FLAG_
 const val REPOSITORY = "JulioFerrero/pocket-foundry"
 const val GITHUB = "https://github.com/$REPOSITORY"
 const val WEBSITE = "https://pocketfoundry.dev"
-
-private const val STOCK_CERTIFICATE_SHA256 = "0e301617d64bc294bcc2d1dbee71a8c83f8fcc7b7c3616edc26e9b2e89c7e35f"
-
-val Context.isStock: Boolean
-    get() = isDebuggable || packageManager.hasSigningCertificate(packageName, STOCK_CERTIFICATE_SHA256.hexToByteArray(),
-                                                                 PackageManager.CERT_INPUT_SHA256)
 
 fun Context.appVersion(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: "0"
 

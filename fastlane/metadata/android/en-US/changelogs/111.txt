@@ -1,0 +1,1 @@
+Chinese interface, independent package name (dev.pocketfoundry.fork) and own signing key. Installs alongside the official Pocket Foundry.

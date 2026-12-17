@@ -120,21 +120,13 @@ jobs:
       # With the apksigner fdroid-build.sh installs, which keeps the build's zip as it is. A newer one (the build
       # downloads them too) pads every stored entry its own way, and F-Droid can't copy that signature onto its build.
       # The key is on disk for this step alone.
-      - name: Sign with Pocket Foundry's key
-        env:
-          KEYSTORE: ${{ secrets.POCKETFOUNDRY_KEYSTORE }}
-          KEY_ALIAS: ${{ secrets.POCKETFOUNDRY_KEY_ALIAS }}
-          PF_STOREPASS: ${{ secrets.POCKETFOUNDRY_STORE_PASSWORD }}
-          PF_KEYPASS: ${{ secrets.POCKETFOUNDRY_KEY_PASSWORD }}
+      - name: Sign with the built-in fork key
         run: |
-          [ -n "$KEYSTORE" ] || { echo "The POCKETFOUNDRY_* secrets are missing"; exit 1; }
           . tools/props.sh
-          keystore=$RUNNER_TEMP/release.jks
-          trap 'rm -f "$keystore"' EXIT
-          (umask 077 && echo "$KEYSTORE" | base64 -d > "$keystore")
+          . signing/keystore.properties
           "/opt/android-sdk/build-tools/$BUILD_TOOLS/apksigner" sign \
-              --ks "$keystore" --ks-key-alias "$KEY_ALIAS" --ks-pass env:PF_STOREPASS --key-pass env:PF_KEYPASS \
-              --out build/fdroid/signed.apk build/fdroid/dev.pocketfoundry_*.apk
+              --ks "$storeFile" --ks-key-alias "$keyAlias" --ks-pass "pass:$storePassword" --key-pass "pass:$keyPassword" \
+              --out build/fdroid/signed.apk build/fdroid/dev.pocketfoundry.fork_*.apk
           echo "APK=build/fdroid/signed.apk" >> "$GITHUB_ENV"
       # What F-Droid does before shipping our APK: copy its signature onto F-Droid's own build of the tag (here, ours,
       # built the same way) and verify that.
@@ -145,7 +137,7 @@ jobs:
           source tools/props.sh
           PYTHONPATH="$fdroidserver" python3 -c 'import sys; from fdroidserver import apksigcopier
           apksigcopier.do_copy(sys.argv[1], sys.argv[2], sys.argv[3], v1_only=None, exclude=apksigcopier.exclude_meta)' \
-              build/fdroid/signed.apk build/fdroid/dev.pocketfoundry_*.apk "$RUNNER_TEMP/copied.apk"
+              build/fdroid/signed.apk build/fdroid/dev.pocketfoundry.fork_*.apk "$RUNNER_TEMP/copied.apk"
           "/opt/android-sdk/build-tools/$BUILD_TOOLS/apksigner" verify "$RUNNER_TEMP/copied.apk"
       - name: Check the APK
         run: |

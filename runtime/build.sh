@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 here=
 [ "${1:-}" = --here ] && { here=1; shift; }
-PREFIX=/data/data/dev.pocketfoundry/files/usr
+PREFIX=/data/data/dev.pocketfoundry.fork/files/usr
 PIECES="glibc mesa sdl programs hybris gles"
 
 # The pieces are built for this script's PREFIX.

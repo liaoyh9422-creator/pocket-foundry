@@ -9,7 +9,7 @@ android {
     ndkVersion = termuxX11NdkVersion
 
     defaultConfig {
-        applicationId = 'dev.pocketfoundry'
+        applicationId = 'dev.pocketfoundry.fork'
         minSdk = 29
         targetSdk = 34
         versionCode = project.versionCode.toInteger()
@@ -23,7 +23,6 @@ android {
     packaging.jniLibs.useLegacyPackaging = true
     // Compressed code is 0.8 MB less to download, and Android unpacks a copy when it installs the app.
     packaging.dex.useLegacyPackaging = true
-    androidResources.localeFilters += ['en']
     // commons-compress brings commons-codec, whose classes R8 drops, but not its phonetic rules (0.1 MB of text).
     packaging.resources.excludes += 'org/apache/commons/codec/**'
 
@@ -37,7 +36,7 @@ android {
     }
 
     // A debug build installs over a release one, keeping the imported game, only with the same key.
-    def signing = rootProject.file(System.getenv('POCKETFOUNDRY_SIGNING') ?: '../pocketfoundry-keys/keystore.properties')
+    def signing = rootProject.file(System.getenv('POCKETFOUNDRY_SIGNING') ?: 'signing/keystore.properties')
     if (signing.exists()) {
         def key = new Properties()
         signing.withInputStream { key.load(it) }

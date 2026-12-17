@@ -55,6 +55,7 @@ import app.pocketfoundry.ui.kit.row
 import app.pocketfoundry.ui.kit.shown
 import app.pocketfoundry.ui.kit.stack
 import app.pocketfoundry.ui.kit.withNote
+import app.pocketfoundry.i18n.I18n
 import app.pocketfoundry.ui.controller.ControlSprites
 import app.pocketfoundry.ui.controller.longPressDropdown
 import app.pocketfoundry.ui.screens.drivers.DriverDialog
@@ -243,8 +244,8 @@ class SettingsScreen(private val launcher: LauncherActivity) {
 
     private fun showOverlay() {
         val style = settings.overlayStyle
-        val what = if (style == Overlay.OFF) "Off"
-            else style.label + " · " + settings.overlayStats.joinToString(" ") { it.label }
+        val what = if (style == Overlay.OFF) I18n.tr("Off")
+            else I18n.tr(style.label) + " · " + settings.overlayStats.joinToString(" ") { I18n.tr(it.label) }
         overlayLabel.text = withNote("Overlay", what, Factorio.FAINT)
     }
 

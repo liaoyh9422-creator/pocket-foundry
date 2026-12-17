@@ -30,6 +30,7 @@ import app.pocketfoundry.core.system.TAG
 import app.pocketfoundry.core.system.appVersion
 import app.pocketfoundry.core.system.background
 import app.pocketfoundry.core.system.mainHandler
+import app.pocketfoundry.i18n.I18n
 import app.pocketfoundry.ui.kit.DialogHost
 import app.pocketfoundry.ui.kit.FButton
 import app.pocketfoundry.ui.kit.Factorio
@@ -172,10 +173,10 @@ class LogActivity : FullScreenActivity() {
         try {
             // GitHub's app takes github.com links and opens a bare issue, without the form's fields (#115, #117).
             startActivity(Intent(Intent.ACTION_VIEW, url).apply { browser()?.let(::setPackage) })
-            Toast.makeText(this, "The Logs are copied too, if the report's Logs box is empty.", Toast.LENGTH_LONG)
+            Toast.makeText(this, I18n.tr("The Logs are copied too, if the report's Logs box is empty."), Toast.LENGTH_LONG)
                 .show()
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "No browser to open the report in. The Logs are copied.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, I18n.tr("No browser to open the report in. The Logs are copied."), Toast.LENGTH_LONG).show()
         }
     }
 

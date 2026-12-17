@@ -9,6 +9,7 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.graphics.withSave
+import app.pocketfoundry.i18n.I18n
 
 @SuppressLint("ViewConstructor")
 class FrameTabs(context: Context, private val labels: List<String>, private val frame: Frame,
@@ -21,7 +22,8 @@ class FrameTabs(context: Context, private val labels: List<String>, private val 
         typeface = Factorio.font(context, 600)
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SIZE, resources.displayMetrics)
     }
-    private val widths = labels.map { text.measureText(it) + 2 * pad }
+    private val texts = labels.map { I18n.tr(it).toString() }
+    private val widths = texts.map { text.measureText(it) + 2 * pad }
     private val app = context.applicationContext
     private val corner = context.dp(GuiSheet.CORNER)
     private val sprite = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -41,7 +43,7 @@ class FrameTabs(context: Context, private val labels: List<String>, private val 
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val width = if (vertical) widths.max() + overlap else widths.sum()
-        val height = if (vertical) labels.size * tab else tab + overlap
+        val height = if (vertical) texts.size * tab else tab + overlap
         setMeasuredDimension(resolveSize(width.toInt(), widthSpec), resolveSize(height.toInt(), heightSpec))
     }
 
@@ -62,7 +64,7 @@ class FrameTabs(context: Context, private val labels: List<String>, private val 
             }
         }
         val centre = (text.ascent() + text.descent()) / 2
-        labels.forEachIndexed { i, label ->
+        texts.forEachIndexed { i, label ->
             text.color = if (i == selected) Factorio.TEXT else Factorio.MUTED
             if (vertical) canvas.drawText(label, pad, start(i) + tab / 2 - centre, text)
             else canvas.drawText(label, start(i) + pad, (height - overlap) / 2 - centre + overlap / 4, text)

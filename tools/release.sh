@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source tools/props.sh
 fail() { echo "$*" >&2; exit 1; }
-VERSION='^[0-9]+\.[0-9]+(\.[0-9]+)?(-beta\.[0-9]+)?$'
+VERSION='^[0-9]+\.[0-9]+(\.[0-9]+)?(-(beta|zh)\.[0-9]+)?$'
 beta() { case $1 in *-beta.*) return 0 ;; *) return 1 ;; esac; }
 bump() { echo "Pocket Foundry $1"; }
 
@@ -50,7 +50,8 @@ tag)
         git push -q origin HEAD:dev
         git branch -f dev HEAD
     fi
-    echo "GitHub builds and publishes $tag: https://github.com/JulioFerrero/pocket-foundry/actions"
+    slug=$(git remote get-url origin | sed -E 's#(git@|https://)github.com[:/]##; s#\.git$##')
+    echo "GitHub builds and publishes $tag: https://github.com/$slug/actions"
     ;;
 check)
     [ "$(prop gradle.properties versionName)" = "$version" ] || fail "gradle.properties isn't at $version."
@@ -71,8 +72,8 @@ check)
     ;;
 publish)
     beta "$version" && prerelease=1 || prerelease=
-    if [ -n "$prerelease" ]; then previous=$(git describe --tags --abbrev=0 "$tag^")
-    else previous=$(git describe --tags --abbrev=0 --exclude='*-*' "$tag^"); fi
+    if [ -n "$prerelease" ]; then previous=$(git describe --tags --abbrev=0 "$tag^" 2>/dev/null || git rev-list --max-parents=0 "$tag")
+    else previous=$(git describe --tags --abbrev=0 --exclude='*-*' "$tag^" 2>/dev/null || git rev-list --max-parents=0 "$tag"); fi
     repo=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
     run=$repo/actions/runs/$GITHUB_RUN_ID
     notes=$out/notes.md
@@ -86,7 +87,7 @@ publish)
         echo
         echo "**Install:** open \`$name\` on the phone (Android 10 or later) and import the Linux (arm64) .tar.xz from [factorio.com/download](https://factorio.com/download). Pocket Foundry then asks before downloading a driver for your GPU from pocket-foundry-drivers: Turnip on Adreno 6xx or newer, experimental builds on some Mali and Xclipse GPUs, Phone's OpenGL ES (MobileGlues) or the CPU elsewhere. Without downloads it plays through Phone's OpenGL ES (MobileGlues), which comes with the app, Phone's Vulkan (experimental) or an imported one. The app holds no part of Factorio: you bring your own copy. A new version installs over the last and keeps the game and saves; from 0.8, 0.9 installs as a new app next to the old one and brings its saves, mods and config over."
         echo
-        echo "**Updates:** Pocket Foundry doesn't check for them itself: F-Droid or Obtainium does. [F-Droid](https://f-droid.org/packages/dev.pocketfoundry/) builds each release from the source a few days after GitHub and publishes the same APK, so you can move between them without reinstalling. [Obtainium](https://github.com/ImranR98/Obtainium), given this repository's link, brings each one at once, and the betas too with Include prereleases. Coming from 0.8, remove the old Pocket Foundry in Obtainium and add it again: 0.9 is a new app."
+        echo "**Updates:** Pocket Foundry doesn't check for them itself. [Obtainium](https://github.com/ImranR98/Obtainium), given this repository's link, brings each release at once. This Chinese fork installs as a separate app (dev.pocketfoundry.fork) next to the official Pocket Foundry."
         echo
         echo "**Signing certificate (SHA-256):** \`$CERTIFICATE\`"
         echo
